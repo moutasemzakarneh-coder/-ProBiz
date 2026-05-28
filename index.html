@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProBiz | أدوات الأعمال الاحترافية</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-dark: #8B6914;
+    --dark: #0A0A0F;
+    --dark2: #111118;
+    --dark3: #1A1A25;
+    --dark4: #22222F;
+    --white: #F5F0E8;
+    --white2: #E8E0D0;
+    --accent: #4C7BC9;
+    --accent2: #7C4CC9;
+    --green: #4CC97C;
+    --red: #C94C4C;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--dark);
+    color: var(--white);
+    overflow-x: hidden;
+    cursor: none;
+  }
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 99999;
+    transition: transform 0.1s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 40px; height: 40px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 99998;
+    transition: all 0.15s ease;
+    opacity: 0.5;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.4;
+  }
+  header {
+    position: fixed; top: 0; width: 100%;
+    z-index: 1000;
+    padding: 20px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(to bottom, rgba(10,10,15,0.95), transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+  }
+  .logo {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -1px;
+  }
+  .logo span { color: var(--gold); }
+  nav a {
+    color: var(--white2);
+    text-decoration: none;
+    margin-right: 30px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.3s;
+    letter-spacing: 0.5px;
+  }
+  nav a:hover { color: var(--gold); }
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    padding: 120px 40px 80px;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(201,168,76,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(76,123,201,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse 40% 40% at 80% 20%, rgba(124,76,201,0.06) 0%, transparent 50%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: 
+      linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black, transparent);
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 100px;
+    padding: 8px 20px;
+    font-size: 13px;
+    color: var(--gold-light);
+    margin-bottom: 30px;
+    animation: fadeDown 0.8s ease both;
+  }
+  .hero-badge::before { content: '✦'; color: var(--gold); font-size: 10px; }
+  .hero h1 {
+    font-family: 'Tajawal', sans-serif;
+    font-size: clamp(48px, 8vw, 96px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -3px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+  .hero h1 .highlight {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    font-size: 18px;
+    color: rgba(245,240,232,0.6);
+    max-width: 560px;
+    margin: 0 auto 40px;
+    line-height: 1.8;
+    font-weight: 300;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+  .hero-cta {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    animation: fadeUp 0.8s 0.6s ease both;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light));
+    color: var(--dark);
+    border: none;
+    padding: 16px 40px;
+    border-radius: 8px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 40px rgba(201,168,76,0.3);
+    text-decoration: none;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 60px rgba(201,168,76,0.5); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--white);
+    border: 1px solid rgba(245,240,232,0.2);
+    padding: 16px 40px;
+    border-radius: 8px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+  }
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.05); }
+  .hero-stats {
+    display: flex; gap: 60px; justify-content: center; flex-wrap: wrap;
+    margin-top: 80px;
+    padding-top: 40px;
+    border-top: 1px solid rgba(201,168,76,0.1);
+    animation: fadeUp 0.8s 0.8s ease both;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-family: 'Tajawal', sans-serif; font-size: 36px; font-weight: 900; color: var(--gold); display: block; }
+  .stat-label { font-size: 13px; color: rgba(245,240,232,0.5); font-weight: 400; }
+  section { position: relative; z-index: 2; }
+  .section-header { text-align: center; margin-bottom: 60px; }
+  .section-tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; opacity: 0.8; }
+  .section-title { font-family: 'Tajawal', sans-serif; font-size: clamp(32px, 5vw, 52px); font-weight: 900; letter-spacing: -2px; line-height: 1.1; }
+  .section-title span { color: var(--gold); }
+  .tools-section { padding: 100px 60px; background: var(--dark2); }
+  .tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; max-width: 1400px; margin: 0 auto; }
+  .tool-card { background: var(--dark3); border: 1px solid rgba(201,168,76,0.1); border-radius: 16px; padding: 32px; cursor: pointer; transition: all 0.4s ease; position: relative; overflow: hidden; }
+  .tool-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(201,168,76,0.05) 0%, transparent 60%); opacity: 0; transition: opacity 0.4s; }
+  .tool-card:hover::before { opacity: 1; }
+  .tool-card:hover { border-color: rgba(201,168,76,0.4); transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px rgba(201,168,76,0.1); }
+  .tool-icon { width: 56px; height: 56px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 20px; }
+  .tool-icon.gold { background: linear-gradient(135deg, rgba(201,168,76,0.2), rgba(201,168,76,0.05)); border: 1px solid rgba(201,168,76,0.3); }
+  .tool-icon.blue { background: linear-gradient(135deg, rgba(76,123,201,0.2), rgba(76,123,201,0.05)); border: 1px solid rgba(76,123,201,0.3); }
+  .tool-icon.purple { background: linear-gradient(135deg, rgba(124,76,201,0.2), rgba(124,76,201,0.05)); border: 1px solid rgba(124,76,201,0.3); }
+  .tool-icon.green { background: linear-gradient(135deg, rgba(76,201,124,0.2), rgba(76,201,124,0.05)); border: 1px solid rgba(76,201,124,0.3); }
+  .tool-card h3 { font-family: 'Tajawal', sans-serif; font-size: 20px; font-weight: 800; margin-bottom: 10px; color: var(--white); }
+  .tool-card p { font-size: 14px; color: rgba(245,240,232,0.5); line-height: 1.7; margin-bottom: 20px; }
+  .tool-btn { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--gold); background: none; border: none; cursor: pointer; font-family: 'Cairo', sans-serif; padding: 0; transition: gap 0.3s; }
+  .tool-btn:hover { gap: 12px; }
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 5000; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.active { display: flex; }
+  .modal { background: var(--dark3); border: 1px solid rgba(201,168,76,0.2); border-radius: 20px; padding: 40px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; position: relative; animation: modalIn 0.3s ease; }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  .modal-close { position: absolute; top: 20px; left: 20px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--white); font-size: 18px; transition: all 0.2s; }
+  .modal-close:hover { background: rgba(201,168,76,0.1); border-color: var(--gold); color: var(--gold); }
+  .modal h2 { font-family: 'Tajawal', sans-serif; font-size: 28px; font-weight: 900; margin-bottom: 8px; }
+  .modal .modal-desc { font-size: 14px; color: rgba(245,240,232,0.5); margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid rgba(201,168,76,0.1); }
+  .form-group { margin-bottom: 20px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: rgba(245,240,232,0.7); margin-bottom: 8px; }
+  input, select, textarea { width: 100%; background: var(--dark4); border: 1px solid rgba(201,168,76,0.15); border-radius: 10px; padding: 14px 16px; color: var(--white); font-family: 'Cairo', sans-serif; font-size: 15px; transition: all 0.3s; outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold); background: rgba(201,168,76,0.05); box-shadow: 0 0 20px rgba(201,168,76,0.1); }
+  select option { background: var(--dark3); }
+  .calc-btn { width: 100%; background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light)); color: var(--dark); border: none; padding: 16px; border-radius: 10px; font-family: 'Cairo', sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 20px rgba(201,168,76,0.3); margin-top: 8px; }
+  .calc-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(201,168,76,0.4); }
+  .result-box { background: linear-gradient(135deg, rgba(201,168,76,0.08), rgba(201,168,76,0.02)); border: 1px solid rgba(201,168,76,0.2); border-radius: 12px; padding: 24px; margin-top: 24px; display: none; }
+  .result-box.visible { display: block; animation: fadeUp 0.4s ease; }
+  .result-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(201,168,76,0.08); }
+  .result-item:last-child { border-bottom: none; }
+  .result-label { font-size: 14px; color: rgba(245,240,232,0.6); }
+  .result-value { font-family: 'Tajawal', sans-serif; font-size: 18px; font-weight: 700; color: var(--gold); }
+  .result-value.green { color: var(--green); }
+  .result-value.red { color: var(--red); }
+  .be-result { text-align: center; padding: 20px 0; }
+  .be-number { font-family: 'Tajawal', sans-serif; font-size: 56px; font-weight: 900; color: var(--gold); line-height: 1; }
+  .be-label { font-size: 14px; color: rgba(245,240,232,0.5); margin-top: 8px; }
+  .contract-output { background: var(--dark4); border: 1px solid rgba(201,168,76,0.15); border-radius: 12px; padding: 24px; margin-top: 20px; white-space: pre-line; font-size: 13px; line-height: 1.8; color: rgba(245,240,232,0.8); max-height: 300px; overflow-y: auto; display: none; direction: rtl; }
+  .contract-output.visible { display: block; animation: fadeUp 0.4s ease; }
+  .copy-btn { background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.3); color: var(--gold); padding: 10px 24px; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 12px; transition: all 0.2s; display: none; }
+  .copy-btn.visible { display: inline-flex; align-items: center; gap: 6px; }
+  .copy-btn:hover { background: rgba(201,168,76,0.2); }
+  .plan-section { margin-bottom: 16px; background: var(--dark4); border: 1px solid rgba(201,168,76,0.1); border-radius: 10px; padding: 16px 20px; display: none; }
+  .plan-section.visible { display: block; animation: fadeUp 0.4s ease; }
+  .plan-section h4 { color: var(--gold); font-size: 14px; margin-bottom: 8px; }
+  .plan-section p { font-size: 13px; color: rgba(245,240,232,0.7); line-height: 1.7; }
+  input[type="range"] { -webkit-appearance: none; height: 4px; background: linear-gradient(to left, var(--gold) var(--val, 50%), rgba(201,168,76,0.2) var(--val, 50%)); border-radius: 4px; border: none; padding: 0; cursor: pointer; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--gold); cursor: pointer; box-shadow: 0 0 10px rgba(201,168,76,0.5); }
+  .slider-value { display: flex; justify-content: space-between; font-size: 12px; color: rgba(245,240,232,0.4); margin-top: 4px; }
+  .features-section { padding: 100px 60px; background: var(--dark); }
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; max-width: 1200px; margin: 0 auto; background: rgba(201,168,76,0.08); border: 1px solid rgba(201,168,76,0.08); border-radius: 20px; overflow: hidden; }
+  .feature-item { background: var(--dark2); padding: 40px; transition: background 0.3s; }
+  .feature-item:hover { background: var(--dark3); }
+  .feature-icon { font-size: 28px; margin-bottom: 16px; display: block; }
+  .feature-item h3 { font-family: 'Tajawal', sans-serif; font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+  .feature-item p { font-size: 13px; color: rgba(245,240,232,0.5); line-height: 1.7; }
+  .cta-section { padding: 120px 60px; text-align: center; background: var(--dark2); position: relative; overflow: hidden; }
+  .cta-section::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(201,168,76,0.06) 0%, transparent 70%); }
+  .cta-section h2 { font-family: 'Tajawal', sans-serif; font-size: clamp(36px, 6vw, 64px); font-weight: 900; letter-spacing: -2px; margin-bottom: 20px; position: relative; z-index: 1; }
+  .cta-section p { font-size: 16px; color: rgba(245,240,232,0.5); margin-bottom: 40px; position: relative; z-index: 1; }
+  footer { background: var(--dark); border-top: 1px solid rgba(201,168,76,0.1); padding: 40px 60px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+  footer .logo { font-size: 20px; }
+  footer p { font-size: 13px; color: rgba(245,240,232,0.3); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--dark); }
+  ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 3px; }
+  @media (max-width: 768px) {
+    header { padding: 16px 20px; }
+    nav { display: none; }
+    .tools-section, .features-section, .cta-section { padding: 60px 20px; }
+    .tools-grid { grid-template-columns: 1fr; }
+    .features-grid { grid-template-columns: 1fr; }
+    footer { padding: 30px 20px; }
+    .form-row { grid-template-columns: 1fr; }
+    .modal { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<header>
+  <div class="logo">Pro<span>Biz</span></div>
+  <nav>
+    <a href="#tools">الأدوات</a>
+    <a href="#features">المميزات</a>
+    <a href="#contact">تواصل معنا</a>
+  </nav>
+  <a href="#tools" class="btn-primary" style="padding: 12px 28px; font-size: 14px;">ابدأ مجاناً</a>
+</header>
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div style="position: relative; z-index: 2; max-width: 900px;">
+    <div class="hero-badge">منصة الأعمال العربية الأولى</div>
+    <h1>أدوات <span class="highlight">بيزنس</span><br>احترافية. مجاناً.</h1>
+    <p>كل ما تحتاجه لإدارة وتطوير أعمالك في مكان واحد — حاسبات، نماذج، وخطط جاهزة بدون أي تكلفة</p>
+    <div class="hero-cta">
+      <a href="#tools" class="btn-primary">استكشف الأدوات</a>
+      <a href="#features" class="btn-secondary">اعرف أكثر</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">5+</span><span class="stat-label">أداة احترافية</span></div>
+      <div class="stat"><span class="stat-num">100%</span><span class="stat-label">مجاني تماماً</span></div>
+      <div class="stat"><span class="stat-num">عربي</span><span class="stat-label">واجهة كاملة</span></div>
+    </div>
+  </div>
+</section>
+<section class="tools-section" id="tools">
+  <div class="section-header">
+    <span class="section-tag">الأدوات</span>
+    <h2 class="section-title">كل ما يحتاجه <span>بيزنسك</span></h2>
+  </div>
+  <div class="tools-grid">
+    <div class="tool-card" onclick="openModal('profitModal')">
+      <div class="tool-icon gold">💰</div>
+      <h3>حاسبة الأرباح والخسائر</h3>
+      <p>احسب صافي أرباحك، هامش الربح، ونقطة التعادل بدقة في ثوانٍ</p>
+      <button class="tool-btn">افتح الأداة ←</button>
+    </div>
+    <div class="tool-card" onclick="openModal('breakevenModal')">
+      <div class="tool-icon blue">📊</div>
+      <h3>حاسبة نقطة التعادل</h3>
+      <p>اكتشف كم وحدة تحتاج أن تبيع لتغطية تكاليفك وتبدأ الربح الحقيقي</p>
+      <button class="tool-btn">افتح الأداة ←</button>
+    </div>
+    <div class="tool-card" onclick="openModal('taxModal')">
+      <div class="tool-icon purple">🧾</div>
+      <h3>حاسبة الضرائب</h3>
+      <p>احسب الضريبة على دخلك أو مبيعاتك بسهولة وفق النسب المختلفة</p>
+      <button class="tool-btn">افتح الأداة ←</button>
+    </div>
+    <div class="tool-card" onclick="openModal('salaryModal')">
+      <div class="tool-icon green">👥</div>
+      <h3>حاسبة رواتب الموظفين</h3>
+      <p>احسب التكلفة الفعلية لكل موظف شاملاً التأمينات والضرائب والمكافآت</p>
+      <button class="tool-btn">افتح الأداة ←</button>
+    </div>
+    <div class="tool-card" onclick="openModal('contractModal')">
+      <div class="tool-icon gold">📄</div>
+      <h3>مولّد نماذج العقود</h3>
+      <p>أنشئ عقود احترافية جاهزة للخدمات، الشراكات، والتوظيف بكل سهولة</p>
+      <button class="tool-btn">افتح الأداة ←</button>
+    </div>
+    <div class="tool-card" onclick="openModal('planModal')">
+      <div class="tool-icon blue">🚀</div>
+      <h3>مولّد خطة العمل</h3>
+      <p>أنشئ خطة عمل متكاملة لمشروعك في دقائق جاهزة للعرض على المستثمرين</p>
+      <button class="tool-btn">افتح الأداة ←</button>
+    </div>
+  </div>
+</section>
+<section class="features-section" id="features">
+  <div class="section-header">
+    <span class="section-tag">لماذا ProBiz</span>
+    <h2 class="section-title">مصمم للأعمال <span>العربية</span></h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-item"><span class="feature-icon">⚡</span><h3>سريع وبسيط</h3><p>نتائج فورية دون تعقيد — فقط أدخل البيانات واحصل على إجاباتك</p></div>
+    <div class="feature-item"><span class="feature-icon">🔒</span><h3>خصوصية تامة</h3><p>بياناتك تبقى عندك — لا تخزين ولا مشاركة مع أي طرف ثالث</p></div>
+    <div class="feature-item"><span class="feature-icon">🌍</span><h3>عربي 100%</h3><p>واجهة عربية كاملة مصممة لفهم احتياجات السوق العربي</p></div>
+    <div class="feature-item"><span class="feature-icon">💎</span><h3>مجاني للأبد</h3><p>لا اشتراكات ولا بطاقات ائتمان — كل الأدوات مجانية تماماً</p></div>
+    <div class="feature-item"><span class="feature-icon">📱</span><h3>يعمل على كل جهاز</h3><p>جوال، تابلت، أو كمبيوتر — تجربة مثالية في كل مكان</p></div>
+    <div class="feature-item"><span class="feature-icon">🎯</span><h3>نتائج دقيقة</h3><p>حسابات محاسبية معتمدة تعطيك نتائج يمكنك الاعتماد عليها</p></div>
+  </div>
+</section>
+<section class="cta-section" id="contact">
+  <h2>ابدأ <span style="color: var(--gold)">مجاناً</span> الآن</h2>
+  <p>انضم لآلاف رواد الأعمال العرب الذين يستخدمون ProBiz يومياً</p>
+  <a href="#tools" class="btn-primary">استخدم الأدوات مجاناً</a>
+</section>
+<footer>
+  <div class="logo">Pro<span>Biz</span></div>
+  <p>© 2025 ProBiz — جميع الحقوق محفوظة</p>
+</footer>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="profitModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('profitModal')">✕</button>
+    <h2>💰 حاسبة الأرباح والخسائر</h2>
+    <p class="modal-desc">احسب الربح الصافي وهامش الربح لمشروعك</p>
+    <div class="form-row">
+      <div><label>إجمالي الإيرادات</label><input type="number" id="p_revenue" placeholder="50000"></div>
+      <div><label>تكلفة البضاعة المباعة</label><input type="number" id="p_cogs" placeholder="20000"></div>
+    </div>
+    <div class="form-row">
+      <div><label>المصاريف التشغيلية</label><input type="number" id="p_opex" placeholder="10000"></div>
+      <div><label>مصاريف أخرى</label><input type="number" id="p_other" placeholder="2000"></div>
+    </div>
+    <button class="calc-btn" onclick="calcProfit()">احسب الآن ←</button>
+    <div class="result-box" id="profit_result">
+      <div class="result-item"><span class="result-label">إجمالي الربح</span><span class="result-value" id="pr_gross">—</span></div>
+      <div class="result-item"><span class="result-label">صافي الربح</span><span class="result-value green" id="pr_net">—</span></div>
+      <div class="result-item"><span class="result-label">هامش الربح الإجمالي</span><span class="result-value" id="pr_gmargin">—</span></div>
+      <div class="result-item"><span class="result-label">هامش الربح الصافي</span><span class="result-value" id="pr_nmargin">—</span></div>
+      <div class="result-item"><span class="result-label">إجمالي المصاريف</span><span class="result-value red" id="pr_expenses">—</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="breakevenModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('breakevenModal')">✕</button>
+    <h2>📊 حاسبة نقطة التعادل</h2>
+    <p class="modal-desc">اكتشف الحد الأدنى من المبيعات لتغطية تكاليفك</p>
+    <div class="form-group"><label>التكاليف الثابتة الشهرية</label><input type="number" id="be_fixed" placeholder="15000"></div>
+    <div class="form-row">
+      <div><label>سعر بيع الوحدة</label><input type="number" id="be_price" placeholder="100"></div>
+      <div><label>تكلفة الوحدة المتغيرة</label><input type="number" id="be_var" placeholder="60"></div>
+    </div>
+    <button class="calc-btn" onclick="calcBreakeven()">احسب نقطة التعادل ←</button>
+    <div class="result-box" id="be_result">
+      <div class="be-result">
+        <div class="be-number" id="be_units">—</div>
+        <div class="be-label">وحدة يجب بيعها شهرياً</div>
+      </div>
+      <div class="result-item"><span class="result-label">إيرادات نقطة التعادل</span><span class="result-value" id="be_revenue">—</span></div>
+      <div class="result-item"><span class="result-label">هامش المساهمة للوحدة</span><span class="result-value" id="be_margin">—</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="taxModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('taxModal')">✕</button>
+    <h2>🧾 حاسبة الضرائب</h2>
+    <p class="modal-desc">احسب ضريبة القيمة المضافة أو ضريبة الدخل</p>
+    <div class="form-group">
+      <label>نوع الضريبة</label>
+      <select id="tax_type" onchange="updateTaxRate()">
+        <option value="vat5">ضريبة القيمة المضافة 5%</option>
+        <option value="vat15">ضريبة القيمة المضافة 15%</option>
+        <option value="income15">ضريبة دخل 15%</option>
+        <option value="income20">ضريبة دخل 20%</option>
+        <option value="custom">نسبة مخصصة</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div><label>المبلغ الأساسي</label><input type="number" id="tax_amount" placeholder="10000"></div>
+      <div><label>النسبة %</label><input type="number" id="tax_rate" value="5"></div>
+    </div>
+    <div class="form-group">
+      <label>الاحتساب</label>
+      <select id="tax_mode">
+        <option value="add">إضافة الضريبة على السعر</option>
+        <option value="extract">استخراج الضريبة من السعر الشامل</option>
+      </select>
+    </div>
+    <button class="calc-btn" onclick="calcTax()">احسب الضريبة ←</button>
+    <div class="result-box" id="tax_result">
+      <div class="result-item"><span class="result-label">المبلغ قبل الضريبة</span><span class="result-value" id="tx_before">—</span></div>
+      <div class="result-item"><span class="result-label">قيمة الضريبة</span><span class="result-value red" id="tx_tax">—</span></div>
+      <div class="result-item"><span class="result-label">المبلغ بعد الضريبة</span><span class="result-value green" id="tx_after">—</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="salaryModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('salaryModal')">✕</button>
+    <h2>👥 حاسبة رواتب الموظفين</h2>
+    <p class="modal-desc">احسب التكلفة الفعلية للموظف على الشركة</p>
+    <div class="form-row">
+      <div><label>الراتب الأساسي</label><input type="number" id="sal_base" placeholder="5000"></div>
+      <div><label>بدل السكن</label><input type="number" id="sal_housing" placeholder="1000"></div>
+    </div>
+    <div class="form-row">
+      <div><label>بدل النقل</label><input type="number" id="sal_transport" placeholder="500"></div>
+      <div><label>بدلات أخرى</label><input type="number" id="sal_other" placeholder="500"></div>
+    </div>
+    <div class="form-group">
+      <label>نسبة التأمينات %</label>
+      <input type="range" id="sal_insurance" min="5" max="15" value="9" oninput="updateSlider(this)">
+      <div class="slider-value"><span>5%</span><span id="sal_ins_val">9%</span><span>15%</span></div>
+    </div>
+    <div class="form-group"><label>مكافأة سنوية</label><input type="number" id="sal_bonus" placeholder="3000"></div>
+    <button class="calc-btn" onclick="calcSalary()">احسب التكلفة ←</button>
+    <div class="result-box" id="salary_result">
+      <div class="result-item"><span class="result-label">إجمالي الراتب</span><span class="result-value" id="sl_gross">—</span></div>
+      <div class="result-item"><span class="result-label">التأمينات الاجتماعية</span><span class="result-value red" id="sl_insurance">—</span></div>
+      <div class="result-item"><span class="result-label">المكافأة الشهرية المحتسبة</span><span class="result-value" id="sl_bonus_m">—</span></div>
+      <div class="result-item"><span class="result-label">التكلفة الشهرية الإجمالية</span><span class="result-value green" id="sl_total">—</span></div>
+      <div class="result-item"><span class="result-label">التكلفة السنوية</span><span class="result-value" id="sl_annual">—</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="contractModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('contractModal')">✕</button>
+    <h2>📄 مولّد نماذج العقود</h2>
+    <p class="modal-desc">أنشئ عقداً احترافياً في ثوانٍ</p>
+    <div class="form-group">
+      <label>نوع العقد</label>
+      <select id="con_type">
+        <option value="service">عقد خدمات</option>
+        <option value="employment">عقد توظيف</option>
+        <option value="partnership">عقد شراكة</option>
+        <option value="sale">عقد بيع</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div><label>اسم الطرف الأول</label><input type="text" id="con_party1" placeholder="اسم الشركة"></div>
+      <div><label>اسم الطرف الثاني</label><input type="text" id="con_party2" placeholder="اسم الطرف الآخر"></div>
+    </div>
+    <div class="form-row">
+      <div><label>قيمة العقد</label><input type="number" id="con_value" placeholder="10000"></div>
+      <div><label>مدة العقد</label><input type="text" id="con_duration" placeholder="12 شهراً"></div>
+    </div>
+    <div class="form-group"><label>وصف الاتفاقية</label><textarea id="con_desc" rows="3" placeholder="وصف مختصر..."></textarea></div>
+    <button class="calc-btn" onclick="generateContract()">أنشئ العقد ←</button>
+    <div class="contract-output" id="contract_output"></div>
+    <button class="copy-btn" id="copy_contract_btn" onclick="copyContract()">📋 نسخ العقد</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="planModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('planModal')">✕</button>
+    <h2>🚀 مولّد خطة العمل</h2>
+    <p class="modal-desc">أنشئ خطة عمل احترافية لمشروعك</p>
+    <div class="form-row">
+      <div><label>اسم المشروع</label><input type="text" id="bp_name" placeholder="اسم مشروعك"></div>
+      <div>
+        <label>المجال</label>
+        <select id="bp_sector">
+          <option>التجزئة والبيع</option>
+          <option>التقنية والبرمجيات</option>
+          <option>الغذاء والمطاعم</option>
+          <option>الخدمات المهنية</option>
+          <option>التعليم والتدريب</option>
+          <option>الصحة والرعاية</option>
+          <option>العقارات</option>
+          <option>أخرى</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div><label>رأس المال الأولي</label><input type="number" id="bp_capital" placeholder="100000"></div>
+      <div><label>السوق المستهدف</label><input type="text" id="bp_market" placeholder="الشباب 18-35"></div>
+    </div>
+    <div class="form-group"><label>فكرة المشروع</label><textarea id="bp_idea" rows="3" placeholder="اشرح فكرتك..."></textarea></div>
+    <button class="calc-btn" onclick="generatePlan()">أنشئ خطة العمل ←</button>
+    <div id="plan_output"></div>
+  </div>
+</div>
+
+<script>
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.transform = `translate(${mx-6}px, ${my-6}px)`;
+});
+function animateRing() {
+  rx += (mx - rx - 20) * 0.15;
+  ry += (my - ry - 20) * 0.15;
+  ring.style.transform = `translate(${rx}px, ${ry}px)`;
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) t.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+function openModal(id) { document.getElementById(id).classList.add('active'); document.body.style.overflow = 'hidden'; }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); document.body.style.overflow = ''; }
+document.querySelectorAll('.modal-overlay').forEach(m => { m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); }); });
+function fmt(n) { return Number(n).toLocaleString('ar-SA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function calcProfit() {
+  const rev = parseFloat(document.getElementById('p_revenue').value)||0;
+  const cogs = parseFloat(document.getElementById('p_cogs').value)||0;
+  const opex = parseFloat(document.getElementById('p_opex').value)||0;
+  const other = parseFloat(document.getElementById('p_other').value)||0;
+  const gross = rev - cogs;
+  const totalExp = cogs + opex + other;
+  const net = rev - totalExp;
+  document.getElementById('pr_gross').textContent = fmt(gross);
+  document.getElementById('pr_net').textContent = fmt(net);
+  document.getElementById('pr_net').className = 'result-value ' + (net >= 0 ? 'green' : 'red');
+  document.getElementById('pr_gmargin').textContent = (rev > 0 ? (gross/rev*100).toFixed(1) : 0) + '%';
+  document.getElementById('pr_nmargin').textContent = (rev > 0 ? (net/rev*100).toFixed(1) : 0) + '%';
+  document.getElementById('pr_expenses').textContent = fmt(totalExp);
+  document.getElementById('profit_result').classList.add('visible');
+}
+function calcBreakeven() {
+  const fixed = parseFloat(document.getElementById('
